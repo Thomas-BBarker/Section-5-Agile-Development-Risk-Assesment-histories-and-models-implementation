@@ -1,7 +1,7 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-
+from assessments.models import RiskAssessment
 from .forms import RegisterForm
 
 
@@ -32,7 +32,17 @@ def register_view(request):
 
 @login_required
 def dashboard_view(request):
+    assessments = RiskAssessment.objects.filter(
+        user=request.user
+    ).order_by("-created_at")
+
+    latest_assessment = assessments.first()
+
     return render(
         request,
         "accounts/dashboard.html",
+        {
+            "assessments": assessments,
+            "latest_assessment": latest_assessment,
+        },
     )

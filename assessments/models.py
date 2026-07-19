@@ -20,6 +20,8 @@ class RiskAssessment(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="risk_assessments",
+        null=True,
+        blank=True,
     )
 
     identifier_type = models.CharField(

@@ -1,4 +1,5 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +11,11 @@
     >
 
     <title>Risk Dashboard</title>
-    <link rel="stylesheet" href="{% static 'home/css/style.css' %}">
+
+    <link
+        rel="stylesheet"
+        href="{% static 'home/css/style.css' %}"
+    >
 </head>
 
 <body>
@@ -42,6 +47,7 @@
 
     <main>
         <section class="dashboard-layout">
+
             <section class="dashboard-card">
                 <h2>Welcome, {{ user.username }}</h2>
 
@@ -54,7 +60,10 @@
             <section class="dashboard-card">
                 <h2>Start a new assessment</h2>
 
-                <a class="button-link" href="{% url 'assessments:create' %}">
+                <a
+                    class="button-link"
+                    href="{% url 'assessments:create' %}"
+                >
                     Assess an identifier
                 </a>
             </section>
@@ -63,15 +72,40 @@
                 <h2>Latest risk score</h2>
 
                 {% if latest_assessment %}
-                    <p>
+                    <div class="latest-score">
                         {{ latest_assessment.risk_score }}/10
-                        —
+                    </div>
+
+                    <p>
+                        <strong>Risk level:</strong>
                         {{ latest_assessment.get_risk_level_display }}
                     </p>
-                {% else %}
+
                     <p>
-                        No assessments have been completed.
+                        <strong>Identifier:</strong>
+                        {{ latest_assessment.identifier }}
                     </p>
+
+                    <p>
+                        <strong>Completed:</strong>
+                        {{ latest_assessment.created_at|date:"d M Y, H:i" }}
+                    </p>
+
+                    <a
+                        href="{% url 'assessments:result' latest_assessment.id %}"
+                        class="dashboard-button"
+                    >
+                        View latest result
+                    </a>
+                {% else %}
+                    <p>No assessments have been completed.</p>
+
+                    <a
+                        href="{% url 'assessments:create' %}"
+                        class="dashboard-button"
+                    >
+                        Start an assessment
+                    </a>
                 {% endif %}
             </section>
 
@@ -79,27 +113,43 @@
                 <h2>Assessment history</h2>
 
                 {% if assessments %}
-                    <ul>
+                    <div class="assessment-history">
                         {% for assessment in assessments %}
-                            <li>
+                            <div class="history-item">
+                                <div class="history-details">
+                                    <strong>
+                                        {{ assessment.identifier }}
+                                    </strong>
+
+                                    <span>
+                                        {{ assessment.get_identifier_type_display }}
+                                    </span>
+
+                                    <span>
+                                        {{ assessment.created_at|date:"d M Y, H:i" }}
+                                    </span>
+                                </div>
+
+                                <div class="history-score">
+                                    {{ assessment.risk_score }}/10
+                                </div>
+
                                 <a
                                     href="{% url 'assessments:result' assessment.id %}"
+                                    class="history-link"
                                 >
-                                    {{ assessment.identifier }}
-                                    —
-                                    {{ assessment.risk_score }}/10
-                                    —
-                                    {{ assessment.created_at|date:"d M Y H:i" }}
+                                    View result
                                 </a>
-                            </li>
+                            </div>
                         {% endfor %}
-                    </ul>
+                    </div>
                 {% else %}
                     <p>
                         Your previous assessments will appear here.
                     </p>
                 {% endif %}
             </section>
+
         </section>
     </main>
 </body>

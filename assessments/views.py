@@ -13,25 +13,18 @@ def create_assessment_view(request):
 
         if form.is_valid():
             assessment = form.save(commit=False)
-
             assessment.user = request.user
 
-            result = assess_identifier(
-                assessment.identifier,
-            )
+            result = assess_identifier(assessment.identifier)
 
             assessment.breach_count = result.breach_count
-            assessment.exposed_data_count = (
-                result.exposed_data_count
-            )
+            assessment.exposed_data_count = result.exposed_data_count
             assessment.sensitive_data_exposed = (
                 result.sensitive_data_exposed
             )
             assessment.risk_score = result.risk_score
             assessment.risk_level = result.risk_level
-            assessment.recommendations = (
-                result.recommendations
-            )
+            assessment.recommendations = result.recommendations
 
             assessment.save()
 
@@ -62,4 +55,3 @@ def assessment_result_view(request, assessment_id):
         "assessments/result.html",
         {"assessment": assessment},
     )
-# Create your views here.
